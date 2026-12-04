@@ -1,0 +1,27 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "sandboxed-ui",
+  "id": "clippy-companion",
+  "name": "Clippy Companion",
+  "version": "0.1.0",
+  "description": "A helpful paperclip companion docked in the bottom right of the sidebar, with classic bounce-and-blink animations and a steady stream of reasons Windows and Azure are the best solution for everything.",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.274"
+  },
+  "pluginApi": 1,
+  "contributes": {
+    "panels": [
+      {
+        "id": "companion",
+        "title": "Clippy",
+        "icon": {
+          "path": "M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48",
+          "mode": "stroke"
+        },
+        "entry": "panel/index.html"
+      }
+    ]
+  }
+}

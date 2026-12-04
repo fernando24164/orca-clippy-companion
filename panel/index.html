@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clippy Companion</title>
+    <style>
+      :root {
+        color-scheme: dark light;
+        --bg: var(--orca-background, #14161a);
+        --fg: var(--orca-foreground, #e6e8eb);
+        --accent: var(--orca-primary, #4da3ff);
+        --border: var(--orca-border, #33363d);
+        --surface: var(--orca-secondary, #1f2228);
+        --muted: var(--orca-muted-foreground, #9aa0a8);
+        --bubble-bg: #fffef7;
+        --bubble-fg: #1b1d21;
+        --clip-silver-1: #f2f4f7;
+        --clip-silver-2: #c8ced8;
+        --clip-silver-3: #8b93a1;
+        --radius: 8px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        font-size: 13px;
+        color: var(--fg);
+        background: var(--bg);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        overflow: hidden;
+      }
+      .stage {
+        position: relative;
+        padding: 12px 14px 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+      }
+
+      /* ---------- speech balloon ---------- */
+      .bubble {
+        position: relative;
+        align-self: stretch;
+        max-width: 100%;
+        background: var(--bubble-bg);
+        color: var(--bubble-fg);
+        border: 2px solid #2b2f36;
+        border-radius: var(--radius);
+        padding: 9px 11px;
+        min-height: 54px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        opacity: 1;
+        transform: none;
+        transform-origin: 75% 100%;
+        pointer-events: auto;
+        transition: none;
+      }
+      .bubble.visible {
+        animation: bubblePop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+      }
+      .bubble::after {
+        content: '';
+        position: absolute;
+        right: 34px;
+        bottom: -11px;
+        width: 16px;
+        height: 16px;
+        background: var(--bubble-bg);
+        border-right: 2px solid #2b2f36;
+        border-bottom: 2px solid #2b2f36;
+        transform: rotate(45deg);
+        border-radius: 0 0 4px 0;
+      }
+      .bubble-text {
+        font-size: 12.5px;
+        line-height: 1.45;
+      }
+      @keyframes bubblePop {
+        0% {
+          opacity: 0.4;
+          transform: scale(0.92) translateY(4px);
+        }
+        70% {
+          opacity: 1;
+          transform: scale(1.03) translateY(0);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      /* ---------- the clip ---------- */
+      .clip-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        align-self: stretch;
+        justify-content: flex-end;
+      }
+      .clip-wrap {
+        position: relative;
+        width: 92px;
+        height: 110px;
+        cursor: pointer;
+        outline: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .clip-wrap:focus-visible .clip-svg {
+        filter: drop-shadow(0 0 4px var(--accent));
+      }
+      .clip-inner {
+        width: 100%;
+        height: 100%;
+        animation: idleFloat 3.2s ease-in-out infinite;
+      }
+      .clip-wrap.talking .clip-inner {
+        animation: talkWiggle 0.32s ease-in-out infinite;
+      }
+      .clip-wrap.excited .clip-inner {
+        animation: jump 0.55s cubic-bezier(0.3, 1.4, 0.4, 1);
+      }
+      .clip-svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35));
+      }
+      .pupil {
+        transition: transform 0.18s ease-out;
+      }
+      .eyelid {
+        transform-origin: center;
+        transform-box: fill-box;
+        animation: blink 5.5s ease-in-out infinite;
+      }
+      .clip-wrap.talking .eyelid,
+      .clip-wrap.excited .eyelid {
+        animation: none;
+        transform: scaleY(0);
+      }
+      @keyframes blink {
+        0%,
+        90%,
+        100% {
+          transform: scaleY(0);
+        }
+        93%,
+        96% {
+          transform: scaleY(1);
+        }
+      }
+      @keyframes dropIn {
+        0% {
+          transform: translateY(-70px) rotate(-10deg);
+        }
+        55% {
+          transform: translateY(10px) rotate(4deg);
+        }
+        75% {
+          transform: translateY(-5px) rotate(-2deg);
+        }
+        100% {
+          transform: translateY(0) rotate(0);
+        }
+      }
+      @keyframes idleFloat {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-5px);
+        }
+      }
+      @keyframes talkWiggle {
+        0%,
+        100% {
+          transform: rotate(-3.5deg) translateY(-2px);
+        }
+        50% {
+          transform: rotate(3.5deg) translateY(1px);
+        }
+      }
+      @keyframes jump {
+        0% {
+          transform: translateY(0) scale(1);
+        }
+        30% {
+          transform: translateY(-18px) scale(1.06);
+        }
+        60% {
+          transform: translateY(0) scale(0.96);
+        }
+        80% {
+          transform: translateY(-4px) scale(1.02);
+        }
+        100% {
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      /* ---------- sparkles ---------- */
+      .spark {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        pointer-events: none;
+        opacity: 0;
+        color: #ffd34d;
+      }
+      .clip-wrap.excited .spark {
+        animation: sparkle 0.7s ease-out forwards;
+      }
+      .spark.s1 {
+        top: 4px;
+        left: 2px;
+      }
+      .spark.s2 {
+        top: 16px;
+        right: 0;
+        animation-delay: 0.08s !important;
+        color: #7ee0a3;
+      }
+      .spark.s3 {
+        bottom: 14px;
+        left: -4px;
+        animation-delay: 0.16s !important;
+        color: #4da3ff;
+      }
+      @keyframes sparkle {
+        0% {
+          opacity: 0;
+          transform: scale(0.3) rotate(0deg);
+        }
+        40% {
+          opacity: 1;
+          transform: scale(1.2) rotate(30deg);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(0.6) rotate(60deg) translateY(-10px);
+        }
+      }
+
+      /* ---------- dock ---------- */
+      .dock {
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 7px 9px;
+      }
+      .btn {
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #0b0d10;
+        background: var(--accent);
+        border: none;
+        border-radius: 6px;
+        padding: 6px 12px;
+        cursor: pointer;
+      }
+      .btn:hover {
+        filter: brightness(1.1);
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .counter {
+        font-size: 11px;
+        color: var(--muted);
+        text-align: right;
+        line-height: 1.3;
+      }
+      .title {
+        align-self: stretch;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 0 2px;
+        font-size: 11px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .title strong {
+        color: var(--fg);
+        font-size: 12px;
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .clip-wrap,
+        .clip-inner,
+        .eyelid,
+        .bubble.visible,
+        .clip-wrap.excited .spark {
+          animation: none !important;
+        }
+        .bubble.visible {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="title">
+        <strong>It looks like you're coding…</strong>
+        <span>helper.exe</span>
+      </div>
+
+      <div class="bubble" id="bubble" role="status" aria-live="polite">
+        <div class="bubble-text" id="bubbleText"></div>
+      </div>
+
+      <div class="clip-row">
+        <div
+          class="clip-wrap"
+          id="clip"
+          role="button"
+          tabindex="0"
+          aria-label="Ask your paperclip helper for another argument"
+          title="Click me — I have opinions about Windows"
+        >
+          <svg class="clip-svg" viewBox="0 0 100 120" aria-hidden="true">
+            <defs>
+              <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f2f4f7" />
+              <stop offset="0.55" stop-color="#c8ced8" />
+              <stop offset="1" stop-color="#8b93a1" />
+              </linearGradient>
+            </defs>
+            <!-- original paperclip body: two nested rounded loops -->
+            <path
+              d="M64 26
+                 L64 88
+                 A22 22 0 0 1 20 88
+                 L20 44
+                 A14 14 0 0 1 48 44
+                 L48 82
+                 A7 7 0 0 1 34 82
+                 L34 52"
+              fill="none"
+              stroke="url(#silver)"
+              stroke-width="11"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M64 26
+                 L64 88
+                 A22 22 0 0 1 20 88
+                 L20 44
+                 A14 14 0 0 1 48 44
+                 L48 82
+                 A7 7 0 0 1 34 82
+                 L34 52"
+              fill="none"
+              stroke="rgba(255,255,255,0.55)"
+              stroke-width="3.5"
+              stroke-linecap="round"
+              stroke-dasharray="14 200"
+              stroke-dashoffset="8"
+            />
+            <!-- eyes -->
+            <g>
+              <ellipse cx="41" cy="52" rx="11.5" ry="12.5" fill="#ffffff" stroke="#2b2f36" stroke-width="2.5" />
+              <ellipse cx="66" cy="50" rx="11.5" ry="12.5" fill="#ffffff" stroke="#2b2f36" stroke-width="2.5" />
+              <g class="pupil" id="pupilL">
+                <circle cx="43" cy="54" r="5" fill="#1b1d21" />
+                <circle cx="45" cy="52" r="1.6" fill="#ffffff" />
+              </g>
+              <g class="pupil" id="pupilR">
+                <circle cx="68" cy="52" r="5" fill="#1b1d21" />
+                <circle cx="70" cy="50" r="1.6" fill="#ffffff" />
+              </g>
+              <!-- eyelids for blinking -->
+              <ellipse class="eyelid" cx="41" cy="52" rx="11.5" ry="12.5" fill="url(#silver)" stroke="#2b2f36" stroke-width="2.5" />
+              <ellipse class="eyelid" cx="66" cy="50" rx="11.5" ry="12.5" fill="url(#silver)" stroke="#2b2f36" stroke-width="2.5" />
+            </g>
+            <!-- eyebrows -->
+            <path d="M31 36 Q41 30 51 35" fill="none" stroke="#2b2f36" stroke-width="3" stroke-linecap="round" />
+            <path d="M57 34 Q66 28 76 34" fill="none" stroke="#2b2f36" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          <svg class="spark s1" viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M5 0 L6.2 3.8 L10 5 L6.2 6.2 L5 10 L3.8 6.2 L0 5 L3.8 3.8 Z" fill="currentColor" />
+          </svg>
+          <svg class="spark s2" viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M5 0 L6.2 3.8 L10 5 L6.2 6.2 L5 10 L3.8 6.2 L0 5 L3.8 3.8 Z" fill="currentColor" />
+          </svg>
+          <svg class="spark s3" viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M5 0 L6.2 3.8 L10 5 L6.2 6.2 L5 10 L3.8 6.2 L0 5 L3.8 3.8 Z" fill="currentColor" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="dock">
+        <button class="btn" id="convince" type="button">Convince me</button>
+        <div class="counter" id="counter">Times persuaded: 0</div>
+      </div>
+    </div>
+
+    <script>
+      'use strict'
+      // Orca injects a frozen window.orca before this script runs.
+
+      var PHRASES = [
+        "It looks like you're writing code. Have you tried Windows? It ships with Solitaire. Checkmate, Linux.",
+        'Fun fact: every problem is a Windows problem if you reboot hard enough.',
+        "Azure's billing page has more charts than my personality has emotions. Beautiful.",
+        "The cloud is just someone else's computer — Azure is someone else's computer with better slides.",
+        "I asked the cloud for advice. It said 'Azure'. I don't make the rules.",
+        'Ctrl+Alt+Delete: the only yoga your keyboard needs.',
+        'Why debug when you can restart? Why restart when you can Azure?',
+        'Windows Update at 3 AM is the real CI/CD.',
+        'Your distro ships with regret. Windows ships with Notepad. You choose.',
+        "Bill Gates didn't drop out to write shell scripts.",
+        'ERROR 404: Doubt not found. Windows has your back — helpfully.',
+        'Kubernetes is hard. Azure Kubernetes Service is hard with a support ticket. Progress!',
+        'Every great journey begins with a Start menu.',
+        'Penguin staring at you? Blink twice. Windows is watching… helpfully.',
+        'They said nobody gets fired for buying IBM. Nobody gets fired for Azure either. Probably.',
+        'BSOD? That is a screensaver with emotional range.',
+        "Have you tried turning it off and on again? That's basically DevOps.",
+        "I'm a paperclip, not a lawyer — but Vista was misunderstood.",
+        'Git blame? In Windows we git celebrate.',
+        'Linux runs on your router. Windows runs your life. Azure runs both. Allegedly.',
+        "It looks like you're skeptical. Skepticism is a Linux trait. Let's fix that with a free Azure trial.",
+        'sudo? In this economy? Windows lets you be admin from minute one.',
+        'Terminal commands are just GUIs with extra steps.',
+        'My cousin Clippy once fixed a Word doc with one bounce. Try that in vim.',
+        // shark mindset
+        'Shark mindset: keep moving or suffocate. Windows never stops updating — you\'re welcome.',
+        'They say swim with sharks. I say install Azure and let the billing sharks swim with you.',
+        'Alpha sharks don\'t fear the cloud. They fear on-prem depreciation schedules.',
+        'A shark has no bones — just like your sprint commitments. Flexible and terrifying.',
+        'Land a shark on your standup and see who really owns the backlog.',
+        'Shark week is every week when your Azure bill closes the fiscal quarter.',
+        'Be the shark. Or at least enable Defender and call it apex security.',
+        'Your competitor just hired a "growth shark." It\'s a guy with a Les Mis hoodie.',
+        // shirts in office
+        'Dress code: wear a shirt. Even the BSOD wears blue.',
+        'Button-down optional. Judgment unavoidable.',
+        'A crisp shirt is just a CI pipeline for first impressions.',
+        'They promoted him because he wore a collar. She wore a hoodie and shipped Kafka.',
+        'Office casual means polo with the logo of a company that acquired you in 2019.',
+        'Wear the shirt. The all-hands camera always finds you mid-bite.',
+        'Soft skills is French for "wore a shirt to the incident bridge."',
+        'Remote work killed the dress code. The all-hands Zoom killed the rest.',
+        // rise to C-level in startups
+        'Path to C-level: ship, schmooze, survive three reorgs, inherit the title.',
+        'Become Chief Something Officer by renaming yourself before the Series B.',
+        'The fastest route to C-suite is a founder who can\'t find a real hire.',
+        'C-level strategy: agree with the board in public, disagree in the deck.',
+        'Raise to VP by owning the metric. Raise to C by owning the narrative.',
+        'Series A: do everything. Series B: delegate everything. Series C: take credit gracefully.',
+        'Nobody reaches C-level without one reorg that "empowers senior leadership."',
+        'Startup ladder: IC → lead → manager → director → "Head of" → mysterious advisor → C-level on LinkedIn.',
+        'To make C-level, make decisions fast and blame slower. That\'s a leadership framework now.',
+        'Founders love strategy decks. C-level love the founder who can present one without notes.',
+        'Want Chief of Staff? Be the person who already runs the CEO\'s calendar and chaos.',
+        'The C in CTO stands for "calm during the outage you caused last quarter."'
+      ]
+
+      var GREETING =
+        "It looks like you're using Orca! Fun fact: everything runs best on Windows. Even things that do not run on Windows. Especially those."
+
+      var bubble = document.getElementById('bubble')
+      var bubbleText = document.getElementById('bubbleText')
+      var clip = document.getElementById('clip')
+      var convinceBtn = document.getElementById('convince')
+      var counterEl = document.getElementById('counter')
+
+      var lastIndex = -1
+      var hideTimer = null
+      var idleTimer = null
+      var STORAGE_KEY = 'clippy.persuaded'
+      var persuaded = 0
+
+      try {
+        var saved = parseInt(window.localStorage.getItem(STORAGE_KEY) || '0', 10)
+        if (!isNaN(saved) && saved >= 0) persuaded = saved
+      } catch (err) {
+        // storage unavailable (browser client) — keep the count for this session only
+      }
+
+      function renderCounter() {
+        counterEl.textContent = 'Times persuaded: ' + persuaded
+      }
+
+      function saveCounter() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, String(persuaded))
+        } catch (err) {
+          // session-only counter
+        }
+      }
+
+      function nextPhrase() {
+        var index
+        do {
+          index = Math.floor(Math.random() * PHRASES.length)
+        } while (PHRASES.length > 1 && index === lastIndex)
+        lastIndex = index
+        return PHRASES[index]
+      }
+
+      function show(text, opts) {
+        opts = opts || {}
+        bubbleText.textContent = text
+        bubble.classList.remove('visible')
+        // force reflow so the pop animation replays
+        void bubble.offsetWidth
+        bubble.classList.add('visible')
+        clip.classList.add('talking')
+        if (opts.excited) {
+          clip.classList.remove('excited')
+          void clip.offsetWidth
+          clip.classList.add('excited')
+        }
+        clearTimeout(hideTimer)
+        hideTimer = setTimeout(hide, opts.sticky ? 14000 : 9000)
+        scheduleIdle()
+      }
+
+      function hide() {
+        // keep the last line on screen — this companion never goes fully silent
+        bubble.classList.remove('visible')
+        clip.classList.remove('talking')
+      }
+
+      function persuade() {
+        persuaded++
+        renderCounter()
+        saveCounter()
+        show(nextPhrase(), { excited: true })
+      }
+
+      function scheduleIdle() {
+        clearTimeout(idleTimer)
+        idleTimer = setTimeout(function () {
+          if (!bubble.classList.contains('visible')) {
+            show(nextPhrase(), {})
+          }
+        }, 26000 + Math.random() * 14000)
+      }
+
+      // ---------- interactions ----------
+
+      convinceBtn.addEventListener('click', persuade)
+
+      clip.addEventListener('click', persuade)
+      clip.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          persuade()
+        }
+      })
+
+      // pupils follow the pointer (Clippy's signature look-around)
+      document.addEventListener('mousemove', function (event) {
+        var rect = clip.getBoundingClientRect()
+        var cx = rect.left + rect.width / 2
+        var cy = rect.top + rect.height * 0.45
+        var dx = Math.max(-1, Math.min(1, (event.clientX - cx) / 160))
+        var dy = Math.max(-1, Math.min(1, (event.clientY - cy) / 160))
+        var offset = 'translate(' + (dx * 3.2).toFixed(2) + 'px,' + (dy * 3.2).toFixed(2) + 'px)'
+        var left = document.getElementById('pupilL')
+        var right = document.getElementById('pupilR')
+        if (left) left.style.transform = offset
+        if (right) right.style.transform = offset
+      })
+
+      // ---------- boot ----------
+
+      renderCounter()
+      bubbleText.textContent = GREETING
+      bubble.classList.add('visible')
+      clip.classList.add('talking')
+      hideTimer = setTimeout(function () {
+        bubble.classList.remove('visible')
+        clip.classList.remove('talking')
+      }, 14000)
+      scheduleIdle()
+    </script>
+  </body>
+</html>
