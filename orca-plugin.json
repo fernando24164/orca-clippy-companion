@@ -4,7 +4,7 @@
   "execution": "sandboxed-ui",
   "id": "clippy-companion",
   "name": "Clippy Companion",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A helpful paperclip companion docked in the bottom right of the sidebar, with classic bounce-and-blink animations and a steady stream of reasons Windows and Azure are the best solution for everything.",
   "license": "MIT",
   "engines": {
