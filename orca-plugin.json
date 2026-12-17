@@ -4,9 +4,32 @@
   "execution": "sandboxed-ui",
   "id": "clippy-companion",
   "name": "Clippy Companion",
-  "version": "0.2.0",
-  "description": "A helpful paperclip companion docked in the bottom right of the sidebar, with classic bounce-and-blink animations and a steady stream of reasons Windows and Azure are the best solution for everything.",
+  "version": "0.3.0",
+  "description": "It looks like you're coding… Clippy is back in Orca's sidebar — bouncing, blinking, watching your cursor, and arguing that Windows & Azure fix everything. 52 unrequested opinions, zero telemetry, one very smug paperclip.",
+  "author": {
+    "name": "Fernando Cillero",
+    "url": "https://github.com/fernando24164"
+  },
+  "repository": "https://github.com/fernando24164/orca-clippy-companion",
   "license": "MIT",
+  "homepage": "https://orca.dev/plugins/fernando24164/orca-clippy-companion",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "Clippy Companion cover: 'It looks like you're coding…' next to the Clippy panel in Orca's sidebar with the greeting that everything runs best on Windows"
+  },
+  "screenshots": [
+    {
+      "path": "assets/screenshot-sidebar.png",
+      "alt": "The Clippy panel live in Orca's right sidebar next to an editor, with the 'Convince me' button and Times persuaded counter",
+      "caption": "Lives in the right sidebar. Volume: unmuteable."
+    },
+    {
+      "path": "assets/screenshot-closeup.png",
+      "alt": "Close-up of Clippy saying 'sudo? In this economy? Windows lets you be admin from minute one.' with the Times persuaded counter at 42",
+      "caption": "52 phrases. Judgmental pupils included."
+    }
+  ],
   "engines": {
     "orca": ">=1.4.274"
   },
